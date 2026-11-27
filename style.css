@@ -1,0 +1,744 @@
+/* ===== Imagine City V2 — สดใส ภาพชัด บทนิทาน scrollbar สวย ===== */
+:root {
+    --bg: #3b2f8f;
+    --bg2: #5a4bc2;
+    --bg3: #1f1850;
+    --gold: #ffd36e;
+    --pink: #ff9fd0;
+    --lav: #cdb4ff;
+    --cyan: #7fe3ff;
+    --ink: #fff;
+    --head: 'Kanit', 'Prompt', sans-serif;
+    --body: 'Prompt', 'Noto Sans Thai', sans-serif;
+    --vh: 1vh;
+    /* จอแนวตั้ง: ภาพอยู่บน ข้อความอยู่ล่าง ไม่ซ้อนกัน
+       ภาพ 10:7 กว้างไม่เกิน 720px และสูงไม่เกิน ~34dvh (กว้าง ≤ 48dvh) เหลือที่ให้ตัวเลือกครบ 5 ข้อ */
+    --W: min(100vw, 720px, calc(var(--vh)*48));
+    /* จอกว้าง (แท็บเล็ตแนวนอน/เดสก์ท็อป): ภาพซ้าย ข้อความขวา */
+    --W2: min(52vw, calc((100dvh - 120px)*1.4286), 640px);
+    --TC: min(480px, calc(100vw - var(--W2) - 88px));
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+@supports (height:1dvh) {
+    :root {
+        --vh: 1dvh
+    }
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0
+}
+
+html,
+body {
+    height: 100%
+}
+
+body {
+    background: linear-gradient(160deg, var(--bg) 0%, var(--bg2) 50%, var(--bg3) 100%);
+    color: var(--ink);
+    font: 400 16px/1.6 var(--body);
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent
+}
+
+.hidden {
+    display: none !important
+}
+
+.bar {
+    width: min(260px, 70vw);
+    height: 8px;
+    border-radius: 9px;
+    background: #ffffff33;
+    overflow: hidden
+}
+
+.bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--lav), var(--gold));
+    transition: width .4s;
+    box-shadow: 0 0 10px #ffd36e99
+}
+
+.bar.thin {
+    width: 100%;
+    height: 5px
+}
+
+/* หน้าโหลด */
+.loader {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    background: radial-gradient(circle at 50% 30%, var(--bg2), var(--bg3))
+}
+
+.loader-logo {
+    width: min(260px, 60vw);
+    filter: drop-shadow(0 0 20px var(--lav));
+    animation: float 3s ease-in-out infinite
+}
+
+@keyframes float {
+    50% {
+        transform: translateY(-8px)
+    }
+}
+
+/* ฉากหลังเบลอ — ใช้ภาพฉากเดียวกัน สีต้นฉบับ */
+.stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--bg), var(--bg2) 50%, var(--bg3))
+}
+
+.bg-img {
+    position: absolute;
+    inset: -70px;
+    width: calc(100% + 140px);
+    height: calc(100% + 140px);
+    object-fit: cover;
+    filter: blur(40px) saturate(1.25) brightness(.78)
+}
+
+.stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #3b2f8f40, #1f185066)
+}
+
+/* โครงหน้า: แถบบท → ภาพ → ข้อความ (ไม่สร้าง stacking context ให้ #app เพื่อให้ละอองดาวอยู่เหนือภาพได้) */
+#app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100vh;
+    height: 100dvh;
+    position: relative;
+    z-index: auto
+}
+
+#app[data-v=card] {
+    --W: min(100vw, 720px, calc(var(--vh)*30))
+}
+
+.topbar {
+    position: relative;
+    z-index: 6;
+    flex: none;
+    width: min(100%, var(--W));
+    padding: calc(8px + var(--safe-t)) 14px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px
+}
+
+.chapter {
+    font: 600 13px var(--head);
+    color: var(--gold);
+    text-shadow: 0 1px 6px #1f185099;
+    letter-spacing: .04em;
+    min-height: 20px
+}
+
+/* ภาพฉาก 7:5 ในกรอบเดียวกันทุกฉาก */
+.frame {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: var(--W);
+    aspect-ratio: 10/7;
+    overflow: hidden;
+    border-radius: 0 0 20px 20px;
+    background: #2a2270;
+    box-shadow: 0 10px 30px rgba(14, 8, 50, .35)
+}
+
+.scene-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 60%
+}
+
+/* ข้อความ/ตัวเลือก */
+.screen {
+    position: relative;
+    z-index: 3;
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    width: min(100%, var(--W), 600px);
+    margin-top: 14px;
+    padding: 4px 18px calc(46px + env(safe-area-inset-bottom, 0px));
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    animation: fadeup .6s ease both;
+    --ft: 0px;
+    --fb: 0px;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 var(--ft), #000 calc(100% - var(--fb)), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 var(--ft), #000 calc(100% - var(--fb)), transparent 100%)
+}
+
+@keyframes fadeup {
+    from {
+        opacity: 0;
+        translate: 0 14px
+    }
+}
+
+/* โหมดบทนิทาน: ข้อความอยู่ใต้ภาพ บนฉากหลังเบลอ */
+.screen.story {
+    text-align: center;
+    text-shadow: 0 2px 10px rgba(14, 8, 50, .9), 0 0 3px rgba(14, 8, 50, .7)
+}
+
+.screen h2 {
+    font: 700 clamp(26px, 7vw, 32px)/1.3 var(--head);
+    color: var(--gold);
+    margin-bottom: 6px;
+    text-shadow: 0 2px 12px rgba(14, 8, 50, .85)
+}
+
+.screen h3 {
+    font: 600 clamp(19px, 5vw, 22px)/1.4 var(--head);
+    color: var(--gold);
+    margin-bottom: 4px;
+    text-shadow: 0 2px 12px rgba(14, 8, 50, .85)
+}
+
+.stem,
+.screen p {
+    margin-bottom: 14px
+}
+
+.screen.story .stem,
+.screen.story p {
+    font: 400 clamp(17px, 4.7vw, 19px)/1.9 var(--body);
+    max-width: 20em;
+    margin-inline: auto;
+    margin-bottom: 16px;
+    text-wrap: balance
+}
+
+.screen .quote {
+    font-style: italic;
+    color: var(--lav)
+}
+
+/* ปุ่ม */
+.btn,
+.opt {
+    font: 500 16px var(--body);
+    color: var(--ink);
+    cursor: pointer;
+    border-radius: 14px;
+    border: 1.5px solid var(--lav);
+    background: #ffffff14;
+    padding: 12px 16px;
+    text-align: left;
+    width: 100%;
+    transition: .2s;
+    text-decoration: none;
+    display: block
+}
+
+.opt {
+    margin-bottom: 9px;
+    min-height: 48px;
+    font-size: 15.5px;
+    line-height: 1.5;
+    background: #ffffff1a;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    text-shadow: 0 1px 6px rgba(14, 8, 50, .7)
+}
+
+.opt::before {
+    content: "☆ ";
+    color: var(--gold)
+}
+
+.opt:hover,
+.opt:focus-visible,
+.btn:hover,
+.btn:focus-visible {
+    outline: none;
+    background: #cdb4ff33;
+    border-color: var(--cyan);
+    box-shadow: 0 0 16px #7fe3ffaa, 0 0 22px #ffd36e55;
+    transform: translateY(-1px)
+}
+
+.opt:active,
+.btn:active {
+    transform: scale(.985);
+    box-shadow: 0 0 20px #7fe3ff, 0 0 26px #ffd36e88
+}
+
+.opt.picked {
+    background: var(--gold);
+    color: #2b2466;
+    border-color: var(--gold);
+    text-shadow: none;
+    box-shadow: 0 0 22px #ffd36eaa
+}
+
+.btn {
+    text-align: center;
+    font-weight: 600;
+    margin-top: 8px
+}
+
+.btn.gold {
+    background: linear-gradient(180deg, #ffe9a8, var(--gold) 55%, #f5b942);
+    color: #2b2466;
+    border-color: #fff5;
+    text-shadow: none;
+    box-shadow: 0 4px 0 #b88a2a, 0 0 24px #ffd36e88
+}
+
+/* ปุ่ม "เริ่มเดินทาง / ไปต่อ" ในโหมดบทนิทาน: ปุ่มทองใหญ่ ไม่มีแผงรอบ */
+.screen.story .btn.gold {
+    font-size: 18px;
+    padding: 15px 18px;
+    min-height: 54px;
+    max-width: 420px;
+    margin: 10px auto 0
+}
+
+.btn.arrow::after {
+    content: " →"
+}
+
+.btn.ghost {
+    background: transparent;
+    text-shadow: 0 1px 6px rgba(14, 8, 50, .7)
+}
+
+/* หน้าบัตรผ่าน/ผลลัพธ์: การ์ดโปร่งฝ้า ไม่มีขอบม่วง */
+.screen.card {
+    text-align: left;
+    width: min(calc(100% - 24px), 600px);
+    margin-top: 12px;
+    margin-bottom: 10px;
+    padding: 20px 20px calc(54px + env(safe-area-inset-bottom, 0px));
+    border-radius: 24px;
+    background: rgba(48, 36, 120, .42);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+    box-shadow: 0 10px 40px rgba(20, 10, 70, .35), inset 0 0 0 1px rgba(255, 255, 255, .14)
+}
+
+.screen.card h2 {
+    margin-bottom: 8px
+}
+
+/* ฟอร์มบัตรผ่าน */
+.field {
+    margin-bottom: 12px
+}
+
+.field label.t {
+    display: block;
+    font-size: 14px;
+    color: var(--lav);
+    margin-bottom: 4px
+}
+
+input[type=text],
+select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid #cdb4ff99;
+    background: #1f185099;
+    color: var(--ink);
+    font: inherit
+}
+
+input[type=text]:focus,
+select:focus {
+    outline: none;
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px #7fe3ff77
+}
+
+select option {
+    color: #222
+}
+
+.chk {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px
+}
+
+.chk label {
+    font-size: 14px;
+    padding: 6px 10px;
+    border: 1px solid #cdb4ff99;
+    border-radius: 99px;
+    cursor: pointer
+}
+
+.chk input {
+    accent-color: var(--gold);
+    margin-right: 4px
+}
+
+/* ผลลัพธ์ */
+.res {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px
+}
+
+.mas {
+    border: 1.5px dashed var(--lav);
+    border-radius: 16px;
+    padding: 6px;
+    background: #ffffff14;
+    text-align: center;
+    display: flex;
+    gap: 4px;
+    justify-content: center
+}
+
+.mas img {
+    max-width: 100%;
+    max-height: 170px;
+    object-fit: contain
+}
+
+.mas.two img {
+    max-width: 50%
+}
+
+.tally {
+    list-style: none;
+    padding: 0;
+    font: 600 15px var(--head);
+    color: var(--gold)
+}
+
+.tally li {
+    letter-spacing: .08em
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 12px
+}
+
+.chip {
+    font-size: 12.5px;
+    padding: 3px 10px;
+    border: 1px solid #cdb4ffaa;
+    border-radius: 99px;
+    color: #e6d9ff
+}
+
+.chip.hot {
+    background: var(--gold);
+    color: #2b2466;
+    border-color: var(--gold);
+    font-weight: 600
+}
+
+.nick {
+    font-size: 13px;
+    color: var(--cyan)
+}
+
+/* โมดัล */
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: #1f185099;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px
+}
+
+.modal-box {
+    background: rgba(59, 47, 143, .92);
+    border: 2px solid var(--gold);
+    border-radius: 18px;
+    padding: 22px;
+    max-width: 380px;
+    text-align: center;
+    box-shadow: 0 0 30px #ffd36e66
+}
+
+.modal-box p {
+    margin-bottom: 12px
+}
+
+/* ลูกศร ⌄ บอกว่ายังเลื่อนต่อได้ */
+.hint {
+    position: fixed;
+    z-index: 8;
+    left: 50%;
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    translate: -50% 0;
+    font: 700 30px/1 var(--head);
+    color: var(--gold);
+    text-shadow: 0 0 10px #ffd36e, 0 0 22px #ffd36e88;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .3s
+}
+
+.hint.show {
+    opacity: 1;
+    animation: bob 1.4s ease-in-out infinite
+}
+
+@keyframes bob {
+    50% {
+        transform: translateY(6px)
+    }
+}
+
+/* ละอองดาว + หิ่งห้อย (สว่างขึ้น แต่ยังเบา) */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none
+}
+
+body::before {
+    background-image: radial-gradient(2px 2px at 20% 30%, #fffc, transparent), radial-gradient(2.5px 2.5px at 70% 20%, var(--gold), transparent), radial-gradient(3px 3px at 40% 80%, var(--cyan), transparent), radial-gradient(2px 2px at 85% 65%, #fffc, transparent), radial-gradient(2px 2px at 10% 70%, var(--pink), transparent);
+    background-size: 300px 300px;
+    animation: tw 7s linear infinite
+}
+
+body::after {
+    background-image: radial-gradient(5px 5px at 30% 60%, #ffe9a8, #ffd36e55 40%, transparent 70%), radial-gradient(4px 4px at 75% 40%, #b9f1ff, #7fe3ff55 40%, transparent 70%), radial-gradient(4px 4px at 55% 15%, #ffd0e8, #ff9fd055 40%, transparent 70%);
+    background-size: 420px 420px;
+    opacity: .85;
+    animation: ff 11s ease-in-out infinite alternate
+}
+
+@keyframes tw {
+    to {
+        background-position: 0 -300px
+    }
+}
+
+@keyframes ff {
+    from {
+        background-position: 0 0
+    }
+
+    to {
+        background-position: 90px -120px
+    }
+}
+
+/* ===== scrollbar สวย: บาง ทรงแคปซูล ลาเวนเดอร์→ทอง ===== */
+* {
+    -webkit-overflow-scrolling: touch
+}
+
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(205, 180, 255, .14);
+    border-radius: 99px
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--lav), var(--gold));
+    border-radius: 99px;
+    box-shadow: 0 0 8px rgba(255, 211, 110, .55)
+}
+
+::-webkit-scrollbar-thumb:hover {
+    box-shadow: 0 0 12px rgba(255, 211, 110, .9)
+}
+
+/* Firefox (Chrome 121+ จะข้าม ::-webkit-scrollbar ถ้ามี scrollbar-color จึงใช้เฉพาะเบราว์เซอร์ที่ไม่รองรับ webkit-scrollbar) */
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: #e3c98f rgba(205, 180, 255, .18)
+    }
+}
+
+/* จอกว้าง/แนวนอน: ภาพซ้าย ข้อความขวา — ไม่ซ้อนกัน และพอดีความสูงจอ */
+@media(min-width:700px) and (min-aspect-ratio:5/4) {
+    #app {
+        display: grid;
+        grid-template-columns: var(--W2) var(--TC);
+        grid-template-rows: auto minmax(0, 1fr);
+        justify-content: center;
+        column-gap: 40px;
+        padding-bottom: 16px
+    }
+
+    .topbar {
+        grid-column: 1 / -1;
+        width: min(100%, calc(var(--W2) + var(--TC) + 40px));
+        justify-self: center;
+        padding-top: calc(14px + var(--safe-t))
+    }
+
+    .frame {
+        grid-row: 2;
+        grid-column: 1;
+        align-self: center;
+        width: var(--W2);
+        border-radius: 24px;
+        box-shadow: 0 0 60px rgba(176, 150, 255, .55), 0 14px 44px rgba(14, 8, 50, .45)
+    }
+
+    .screen,
+    .screen.card {
+        grid-row: 2;
+        grid-column: 2;
+        align-self: center;
+        max-height: 100%;
+        width: 100%;
+        margin-top: 0
+    }
+
+    .screen.card {
+        margin-bottom: 0;
+        padding-bottom: 54px
+    }
+
+    .hint {
+        left: calc(50vw + (var(--W2) + 40px) / 2)
+    }
+}
+
+/* เดสก์ท็อปจอสูงพอ: ขยายตัวอักษรให้อ่านสบาย */
+@media(min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:760px) {
+    .screen.story .stem,
+    .screen.story p {
+        font-size: 21px
+    }
+
+    .opt {
+        font-size: 17px;
+        min-height: 54px;
+        padding: 13px 18px
+    }
+
+    .screen h2 {
+        font-size: 36px
+    }
+
+    .screen h3 {
+        font-size: 24px
+    }
+}
+
+/* จอเตี้ย (มือถือแนวนอน / จอสั้นมาก): ลดขนาดตัวอักษรและระยะ */
+@media(max-height:480px) {
+    .screen.story .stem,
+    .screen.story p {
+        font-size: 16px;
+        line-height: 1.6;
+        margin-bottom: 10px
+    }
+
+    .opt {
+        min-height: 42px;
+        padding: 8px 14px;
+        margin-bottom: 7px;
+        font-size: 15px
+    }
+
+    .screen h2 {
+        font-size: 24px
+    }
+}
+
+/* มือถือแนวตั้งจอเตี้ย (เช่น 360×640): ย่อภาพเล็กน้อย และกระชับตัวเลือก ให้ครบ 5 ข้อโดยไม่ต้องเลื่อน */
+@media(max-height:700px) and (max-aspect-ratio:5/4) {
+    :root {
+        --W: min(100vw, 720px, calc(var(--vh)*40))
+    }
+
+    #app[data-v=card] {
+        --W: min(100vw, 720px, calc(var(--vh)*30))
+    }
+
+    .screen {
+        margin-top: 10px;
+        padding-bottom: calc(34px + env(safe-area-inset-bottom, 0px))
+    }
+
+    .screen.story .stem,
+    .screen.story p {
+        font-size: 16px;
+        line-height: 1.65;
+        margin-bottom: 10px
+    }
+
+    .opt {
+        min-height: 44px;
+        padding: 8px 14px;
+        margin-bottom: 7px;
+        font-size: 15px;
+        line-height: 1.45
+    }
+}
+
+/* มือถือจอเล็ก (≤ 360px) */
+@media(max-width:360px) {
+    .screen {
+        padding-inline: 14px
+    }
+
+    .opt {
+        font-size: 15px;
+        padding: 10px 14px
+    }
+}
+
+/* ลดการเคลื่อนไหว: ปิดทุกอนิเมชัน/ทรานสิชัน */
+@media(prefers-reduced-motion:reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important
+    }
+
+    .hint.show {
+        opacity: 1
+    }
+}

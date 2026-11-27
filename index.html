@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Imagine City: คืนสุดท้ายก่อนสีจะหายไป | SDM</title>
+  <meta name="description" content="ควิซเล่าเรื่องค้นหาสาขาที่ใช่ใน School of Digital Media (SDM)">
+  <meta name="theme-color" content="#3b2f8f">
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <link rel="apple-touch-icon" href="images/logo.png">
+  <meta property="og:title" content="Imagine City: คืนสุดท้ายก่อนสีจะหายไป">
+  <meta property="og:description" content="ตอบ 11 ฉาก แล้วดูว่าสาขาไหนของ SDM ใช่เธอ">
+  <meta property="og:image" content="images/logo.png">
+
+  <!-- ฟอนต์: Kanit (หัวข้อ) + Prompt (เนื้อหา) + Noto Sans Thai (สำรอง) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Kanit:wght@600;700&family=Prompt:wght@400;500;600&family=Noto+Sans+Thai:wght@400;600&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- หน้าโหลด 0–100% -->
+  <div class="loader" id="loader">
+    <img class="loader-logo" src="images/logo.png" alt="Imagine City" width="260" height="184" decoding="async">
+    <div class="bar" role="progressbar" aria-label="กำลังโหลด"><i id="loadBar"></i></div>
+    <span id="loadPct">0%</span>
+  </div>
+
+  <!-- ฉากหลังเบลอ (ภาพฉากเดียวกัน ขยายเต็มจอ) -->
+  <div class="stage" aria-hidden="true">
+    <img class="bg-img" id="bgImg" alt="" decoding="async" draggable="false">
+  </div>
+
+  <!-- ตัวเกม (ซ่อนไว้จนโหลดเสร็จ) -->
+  <main id="app" class="hidden">
+    <!-- แถบบท + progress bar บาง (อยู่เหนือภาพ ไม่ทับตัวละคร) -->
+    <header class="topbar">
+      <div class="chapter" id="chapter"></div>
+      <div class="bar thin"><i id="progBar"></i></div>
+    </header>
+
+    <!-- ภาพฉาก 7:5 + แถบไล่เฉดโปร่งใสที่ขอบล่าง -->
+    <div class="frame">
+      <img class="scene-img" id="sceneImg" alt="ภาพประกอบฉาก" decoding="async" draggable="false">
+    </div>
+
+    <!-- ข้อความบทนิทาน/ตัวเลือก (script.js เติมเนื้อหาให้) -->
+    <section class="screen" id="screen" aria-live="polite"></section>
+  </main>
+
+  <!-- ลูกศรบอกว่ายังเลื่อนต่อได้ -->
+  <div class="hint" id="hint" aria-hidden="true">⌄</div>
+
+  <!-- โมดัล (ใช้แทน alert) -->
+  <div class="modal hidden" id="modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <p id="modalText"></p>
+      <button class="btn gold" id="modalOk" type="button">ตกลง</button>
+    </div>
+  </div>
+
+  <noscript>
+    <p
+      style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#3b2f8f;color:#fff;padding:24px;text-align:center">
+      กรุณาเปิดใช้งาน JavaScript เพื่อเล่น Imagine City</p>
+  </noscript>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
