@@ -102,7 +102,10 @@ body {
     inset: 0;
     z-index: 0;
     overflow: hidden;
-    background: linear-gradient(160deg, var(--bg), var(--bg2) 50%, var(--bg3))
+    background: linear-gradient(160deg, var(--bg), var(--bg2) 50%, var(--bg3));
+    /* สีค่อย ๆ จาง/คืนกลับตามหน้า (ค่าถูกตั้งจาก script.js → FADE) */
+    filter: saturate(var(--sat, 1));
+    transition: filter 1.2s ease
 }
 
 .bg-img {
@@ -165,7 +168,9 @@ body {
     overflow: hidden;
     border-radius: 0 0 20px 20px;
     background: #2a2270;
-    box-shadow: 0 10px 30px rgba(14, 8, 50, .35)
+    box-shadow: 0 10px 30px rgba(14, 8, 50, .35);
+    filter: saturate(var(--fsat, 1));
+    transition: filter 1.2s ease
 }
 
 .scene-img {

@@ -105,7 +105,16 @@ function outcome() {
 
 /* ===== 5) UI ===== */
 const src = s => s === 'form' ? 'images/form.gif' : `story-images/scene-${s}.gif`;
+/* ความสดของสีใน 3 หน้าแรก: [พื้นหลัง, ภาพในกรอบ]  (1 = สีต้นฉบับ, 0 = เทาสนิท)
+   หน้า 1 เริ่มจาง → หน้า 2 เทาที่สุด (แต่ไม่สนิท) → หน้า 3 สีเริ่มกลับมา → ตอบคำถามเป็นสีสดต้นฉบับ */
+const FADE = [[0.12, 0.25], [0.12, 0.20], [0.12, 0.30]];
+function applyFade() {
+  const f = FADE[i] || [1, 1], r = document.documentElement.style;
+  r.setProperty('--sat', f[0]); r.setProperty('--fsat', f[1]);
+}
+
 function show() {
+  applyFade();
   const s = st[i], el = $('screen'), done = Object.values(sc).reduce((a, b) => a + b, 0);
   const p = ['form', 'res', 'end'].includes(s.k) ? 1 : done / 11;
   $('chapter').textContent = s.ch != null ? CH[s.ch] : '';
